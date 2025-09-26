@@ -1,0 +1,38 @@
+services:
+  jwt_back_service:
+    container_name: "jwt_back"
+    build:
+      context: .
+    ports:
+      - "8000:8000"
+    networks:
+      - myNetwork
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    links:
+      - db
+    command: sh -c "sleep 10 && alembic upgrade head && python src/main.py"
+
+  db:
+    image: postgres:16
+    container_name: "jwt_postgres"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ew48ufpas9e4fpw9e4fUIWEH
+      POSTGRES_DB: jwt_test_db
+    ports:
+      - "5432:5432"
+    networks:
+      - myNetwork
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d jwt_test_db" ]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+
+networks:
+  myNetwork:
+    external: true
